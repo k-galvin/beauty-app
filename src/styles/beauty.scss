@@ -1,0 +1,1817 @@
+// Archival VOL. 05 // Beauty — Strictly scoped under .beauty-app
+
+$canvas: #ffffff;
+$surface: #f9f9f9;
+$ink: #1a1a1a;
+$muted: #666666;
+$muted-light: #888888;
+$cobalt: #0047ab;
+$cobalt-tint: rgba(0, 71, 171, 0.06);
+$hairline: rgba(0, 0, 0, 0.08);
+$hairline-strong: rgba(0, 0, 0, 0.16);
+$danger: #b91c1c;
+
+$font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+$font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+$font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+.beauty-app {
+  width: 100%;
+  min-height: 100vh;
+  background-color: $canvas;
+  color: $ink;
+  font-family: $font-sans;
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+
+  &.is-embedded {
+    min-height: 100%;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-radius: 0;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  // --- Top Bar ---
+
+  .bty-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 24px 12px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid $hairline;
+
+    &.is-embedded {
+      padding-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      gap: 10px;
+
+      &.is-embedded {
+        padding-top: 10px;
+      }
+    }
+  }
+
+  .bty-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-width: 0;
+
+    @media (max-width: 768px) {
+      gap: 14px;
+    }
+  }
+
+  .bty-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: $font-mono;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+  }
+
+  .bty-brand-dot {
+    width: 6px;
+    height: 6px;
+    background: $cobalt;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .bty-brand-name {
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .bty-brand-sep {
+    color: $muted-light;
+    font-weight: 400;
+  }
+
+  .bty-brand-sub {
+    color: $muted;
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    .bty-brand-name,
+    .bty-brand-sep {
+      display: none;
+    }
+  }
+
+  .bty-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bty-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    font-family: $font-mono;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $muted;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      color: $ink;
+    }
+
+    &.is-active {
+      color: $ink;
+      border-bottom-color: $cobalt;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      padding: 6px 8px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+  }
+
+  .bty-tab-count {
+    font-size: 10px;
+    color: $muted-light;
+  }
+
+  .bty-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .bty-account-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+    color: $ink;
+    font-family: $font-mono;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-color: $ink;
+      background: $surface;
+    }
+
+    &.is-connected {
+      border-color: rgba(0, 71, 171, 0.35);
+      color: $cobalt;
+    }
+
+    @media (max-width: 640px) {
+      padding: 0 9px;
+
+      .bty-account-label {
+        display: none;
+      }
+    }
+  }
+
+  .bty-hide-mobile {
+    @media (max-width: 768px) {
+      display: none !important;
+    }
+  }
+
+  .bty-sync-dot {
+    width: 5px;
+    height: 5px;
+    background: $cobalt;
+    display: inline-block;
+  }
+
+  // --- Shared Buttons ---
+
+  .bty-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    background: $ink;
+    color: $canvas;
+    border: 1px solid $ink;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: $cobalt;
+      border-color: $cobalt;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &.is-full {
+      width: 100%;
+      height: 40px;
+    }
+  }
+
+  .bty-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    background: $canvas;
+    color: $ink;
+    border: 1px solid $hairline-strong;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $ink;
+      background: $surface;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &.is-compact {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 9px;
+    }
+
+    &.is-full {
+      width: 100%;
+      height: 40px;
+    }
+  }
+
+  .bty-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid $hairline;
+    background: $canvas;
+    color: $ink;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: $ink;
+      background: $surface;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    &.is-sm {
+      width: 26px;
+      height: 26px;
+    }
+
+    &.is-fav {
+      color: $cobalt;
+      border-color: rgba(0, 71, 171, 0.35);
+    }
+
+    &.is-danger:hover:not(:disabled) {
+      color: $danger;
+      border-color: $danger;
+    }
+  }
+
+  // --- Sample Mode Banner ---
+
+  .bty-sample-banner {
+    background: $surface;
+    border-bottom: 1px solid $hairline;
+    padding: 9px 24px;
+
+    @media (max-width: 768px) {
+      padding: 9px 16px;
+    }
+  }
+
+  .bty-sample-banner-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bty-sample-banner-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: $muted;
+
+    svg {
+      color: $cobalt;
+      flex-shrink: 0;
+    }
+  }
+
+  .bty-sample-signin-btn {
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $cobalt;
+    border-bottom: 1px solid $cobalt;
+    padding-bottom: 1px;
+  }
+
+  // --- Main Container ---
+
+  .bty-main {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+    flex: 1;
+
+    @media (max-width: 768px) {
+      padding: 16px 16px calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  // --- Toolbar / Filters ---
+
+  .bty-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid $hairline;
+  }
+
+  .bty-routines-toolbar {
+    padding-bottom: 14px;
+  }
+
+  .bty-category-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .bty-pill {
+    padding: 6px 12px;
+    border: 1px solid $hairline;
+    background: $canvas;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: $hairline-strong;
+      color: $ink;
+    }
+
+    &.is-active {
+      background: $ink;
+      border-color: $ink;
+      color: $canvas;
+    }
+  }
+
+  .bty-toolbar-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bty-segmented {
+    display: inline-flex;
+    border: 1px solid $hairline-strong;
+    background: $surface;
+  }
+
+  .bty-seg-btn {
+    padding: 6px 12px;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $muted;
+    border-right: 1px solid $hairline;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    &:hover {
+      color: $ink;
+    }
+
+    &.is-active {
+      background: $canvas;
+      color: $cobalt;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      padding: 6px 9px;
+      font-size: 9px;
+    }
+  }
+
+  .bty-search-and-fav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 240px;
+
+    @media (max-width: 640px) {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .bty-fav-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: $ink;
+      color: $ink;
+    }
+
+    &.is-active {
+      border-color: $cobalt;
+      color: $cobalt;
+      background: $cobalt-tint;
+    }
+
+    @media (max-width: 480px) {
+      span {
+        display: none;
+      }
+      padding: 0 9px;
+    }
+  }
+
+  .bty-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 320px;
+    height: 32px;
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+
+    @media (max-width: 640px) {
+      max-width: none;
+    }
+
+    input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0 28px 0 30px;
+      font-size: 12px;
+      color: $ink;
+
+      &::placeholder {
+        color: $muted-light;
+      }
+    }
+
+    &:focus-within {
+      border-color: $cobalt;
+    }
+  }
+
+  .bty-search-icon {
+    position: absolute;
+    left: 10px;
+    color: $muted-light;
+    pointer-events: none;
+  }
+
+  .bty-search-clear {
+    position: absolute;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $muted;
+
+    &:hover {
+      color: $ink;
+    }
+  }
+
+  // --- Editorial Product Grid ---
+
+  .bty-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 18px;
+
+    @media (max-width: 1080px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 680px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 12px;
+    }
+  }
+
+  .bty-card {
+    display: flex;
+    flex-direction: column;
+    background: $canvas;
+    border: 1px solid $hairline;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+
+    &:hover {
+      border-color: $ink;
+
+      .bty-card-img {
+        transform: scale(1.02);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $cobalt;
+      outline-offset: 2px;
+    }
+  }
+
+  .bty-card-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: $surface;
+    overflow: hidden;
+    border-bottom: 1px solid $hairline;
+  }
+
+  .bty-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .bty-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: $surface;
+    color: $muted-light;
+    padding: 16px;
+
+    &.is-large {
+      min-height: 280px;
+    }
+  }
+
+  .bty-placeholder-cat {
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $muted-light;
+  }
+
+  .bty-placeholder-monogram {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 46px;
+    line-height: 1;
+    color: rgba(26, 26, 26, 0.22);
+  }
+
+  .bty-card-top-overlay {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .bty-code-chip {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid $hairline;
+    padding: 2px 6px;
+    font-family: $font-mono;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: $ink;
+  }
+
+  .bty-fav-btn {
+    pointer-events: auto;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid $hairline;
+    color: $muted;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      color: $ink;
+      border-color: $ink;
+    }
+
+    &.is-fav {
+      color: $cobalt;
+      border-color: rgba(0, 71, 171, 0.35);
+    }
+  }
+
+  .bty-card-bottom-overlay {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+
+  .bty-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    font-family: $font-mono;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid $hairline-strong;
+    color: $ink;
+
+    &.is-in_use {
+      border-color: rgba(0, 71, 171, 0.3);
+      color: $cobalt;
+    }
+
+    &.is-wishlist {
+      color: $muted;
+    }
+
+    &.is-finished {
+      color: $muted-light;
+      background: rgba(249, 249, 249, 0.94);
+    }
+  }
+
+  .bty-verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    font-family: $font-mono;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    &.is-holy_grail {
+      background: $cobalt;
+      color: $canvas;
+    }
+
+    &.is-repurchase {
+      background: $ink;
+      color: $canvas;
+    }
+
+    &.is-maybe {
+      background: $surface;
+      border: 1px solid $hairline-strong;
+      color: $muted;
+    }
+
+    &.is-skip {
+      background: $surface;
+      border: 1px solid $hairline-strong;
+      color: $muted-light;
+      text-decoration: line-through;
+    }
+  }
+
+  .bty-card-body {
+    padding: 12px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bty-card-brand {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.2;
+    color: $cobalt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bty-card-name {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $ink;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bty-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    font-family: $font-mono;
+    font-size: 10px;
+    color: $muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bty-card-shade {
+    color: $ink;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bty-card-size {
+    color: $muted-light;
+  }
+
+  .bty-meta-sep {
+    color: $muted-light;
+  }
+
+  // --- Routines Grid & Sheets ---
+
+  .bty-routines-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    @media (max-width: 860px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bty-routine-sheet {
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bty-routine-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 16px;
+    background: $surface;
+    border-bottom: 1px solid $hairline;
+  }
+
+  .bty-routine-title-block {
+    min-width: 0;
+  }
+
+  .bty-routine-overline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $muted;
+    margin-bottom: 6px;
+  }
+
+  .bty-routine-dot {
+    width: 5px;
+    height: 5px;
+    background: $cobalt;
+    display: inline-block;
+  }
+
+  .bty-routine-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $ink;
+  }
+
+  .bty-routine-desc {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: $muted;
+  }
+
+  .bty-routine-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .bty-routine-empty {
+    padding: 24px 20px;
+    font-size: 13px;
+    color: $muted;
+  }
+
+  .bty-routine-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bty-step-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid $hairline;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .bty-step-num {
+    font-family: $font-mono;
+    font-size: 12px;
+    font-weight: 600;
+    color: $cobalt;
+    letter-spacing: 0.08em;
+    padding-top: 2px;
+  }
+
+  .bty-step-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .bty-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bty-step-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  .bty-step-freq {
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $muted;
+    border: 1px solid $hairline;
+    background: $surface;
+    padding: 2px 7px;
+  }
+
+  .bty-step-notes {
+    margin: 0;
+    font-size: 12px;
+    color: $muted;
+  }
+
+  .bty-step-products {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .bty-step-product-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid $hairline;
+    background: $surface;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-color: $cobalt;
+      background: $canvas;
+    }
+  }
+
+  .bty-step-thumb {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: $canvas;
+    border: 1px solid $hairline;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 16px;
+    color: $muted-light;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .bty-step-product-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .bty-step-product-brand {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.15;
+    color: $cobalt;
+  }
+
+  .bty-step-product-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: $ink;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // --- Empty States ---
+
+  .bty-empty-state {
+    border: 1px solid $hairline;
+    background: $surface;
+    padding: 56px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bty-empty-code {
+    font-family: $font-mono;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: $cobalt;
+    text-transform: uppercase;
+  }
+
+  .bty-empty-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .bty-empty-desc {
+    margin: 0 0 6px;
+    max-width: 440px;
+    font-size: 13px;
+    color: $muted;
+  }
+
+  // --- Modals (Mobile-First Full-Screen, z-index 500) ---
+
+  .bty-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(26, 26, 26, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+
+    @media (max-width: 768px) {
+      padding: 0;
+      background: $canvas;
+    }
+  }
+
+  .bty-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100vh - 48px);
+    background: $canvas;
+    border: 1px solid $hairline-strong;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    &.bty-modal-sm {
+      max-width: 440px;
+    }
+
+    @media (max-width: 768px) {
+      max-width: none;
+      max-height: none;
+      height: 100%;
+      border: none;
+    }
+  }
+
+  .bty-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+    border-bottom: 1px solid $hairline;
+    background: $canvas;
+    flex-shrink: 0;
+
+    @media (min-width: 769px) {
+      padding-top: 12px;
+    }
+  }
+
+  .bty-modal-header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bty-modal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bty-mono-overline {
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+
+  .bty-section-overline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $font-mono;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $muted;
+    margin-bottom: 8px;
+  }
+
+  .bty-modal-form-shell {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bty-modal-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bty-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid $hairline;
+    background: $canvas;
+    flex-shrink: 0;
+
+    @media (min-width: 769px) {
+      padding-bottom: 12px;
+    }
+  }
+
+  // --- Detail Modal Layout ---
+
+  .bty-detail-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+
+    @media (max-width: 700px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bty-detail-media {
+    background: $surface;
+    border-right: 1px solid $hairline;
+    aspect-ratio: 1 / 1;
+
+    @media (max-width: 700px) {
+      border-right: none;
+      border-bottom: 1px solid $hairline;
+    }
+  }
+
+  .bty-detail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .bty-detail-content {
+    padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bty-detail-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bty-detail-brand {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.15;
+    color: $cobalt;
+  }
+
+  .bty-detail-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: $ink;
+  }
+
+  .bty-detail-specs {
+    margin: 6px 0 0;
+    border-top: 1px solid $hairline;
+  }
+
+  .bty-spec-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid $hairline;
+    font-size: 13px;
+
+    dt {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: $font-mono;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: $muted;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 500;
+      color: $ink;
+      text-align: right;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+  }
+
+  .bty-pao-tag {
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid $hairline-strong;
+    color: $muted;
+
+    &.is-expired {
+      border-color: $danger;
+      color: $danger;
+    }
+  }
+
+  .bty-detail-section {
+    padding-top: 8px;
+  }
+
+  .bty-detail-notes {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $ink;
+    white-space: pre-wrap;
+  }
+
+  .bty-muted-copy {
+    margin: 0;
+    font-size: 13px;
+    color: $muted;
+  }
+
+  .bty-linked-routines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bty-linked-routine-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid $hairline;
+    background: $surface;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: $cobalt;
+    }
+  }
+
+  .bty-linked-routine-time {
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $cobalt;
+  }
+
+  .bty-linked-routine-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: $ink;
+  }
+
+  .bty-linked-routine-step {
+    font-family: $font-mono;
+    font-size: 10px;
+    color: $muted;
+  }
+
+  // --- Forms ---
+
+  .bty-form {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bty-form-error {
+    padding: 10px 12px;
+    border: 1px solid $danger;
+    background: rgba(185, 28, 28, 0.05);
+    color: $danger;
+    font-size: 12px;
+  }
+
+  .bty-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    &.bty-field-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+
+      &.bty-field-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+
+  .bty-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: $font-mono;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $muted;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid $hairline-strong;
+      background: $canvas;
+      font-size: 13px;
+      color: $ink;
+      outline: none;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        border-color: $cobalt;
+      }
+
+      &::placeholder {
+        color: $muted-light;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+  }
+
+  .bty-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+    font-size: 12px;
+    font-weight: 500;
+    color: $muted;
+    transition: all 0.15s ease;
+
+    &.is-active {
+      border-color: $cobalt;
+      color: $cobalt;
+      background: $cobalt-tint;
+    }
+  }
+
+  // Photo upload section
+  .bty-photo-section {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    padding-bottom: 14px;
+    border-bottom: 1px solid $hairline;
+
+    @media (max-width: 520px) {
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+  .bty-photo-preview {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border: 1px solid $hairline-strong;
+    background: $surface;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .bty-photo-empty {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: $muted-light;
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  .bty-photo-clear {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid $hairline-strong;
+    color: $ink;
+
+    &:hover {
+      color: $danger;
+      border-color: $danger;
+    }
+  }
+
+  .bty-photo-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bty-url-field {
+    gap: 4px;
+  }
+
+  // --- Routine Steps Editor ---
+
+  .bty-steps-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid $hairline;
+  }
+
+  .bty-steps-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .bty-section-overline {
+      margin-bottom: 0;
+    }
+  }
+
+  .bty-step-editor-card {
+    border: 1px solid $hairline-strong;
+    background: $surface;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bty-step-editor-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bty-step-editor-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bty-step-picker-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bty-step-linked-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bty-selected-prod-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid rgba(0, 71, 171, 0.35);
+    background: $canvas;
+    font-size: 12px;
+
+    em {
+      font-family: $font-serif;
+      font-style: italic;
+      font-size: 14px;
+      color: $cobalt;
+      margin-right: 3px;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      color: $muted;
+
+      &:hover {
+        color: $danger;
+      }
+    }
+  }
+
+  .bty-link-prod-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border: 1px dashed $hairline-strong;
+    background: $canvas;
+    font-family: $font-mono;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $cobalt;
+
+    &:hover {
+      border-style: solid;
+      border-color: $cobalt;
+    }
+  }
+
+  .bty-product-picker {
+    border: 1px solid $hairline-strong;
+    background: $canvas;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bty-picker-search {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-bottom: 1px solid $hairline;
+    outline: none;
+    font-size: 12px;
+  }
+
+  .bty-picker-empty {
+    padding: 12px;
+    font-size: 12px;
+    color: $muted;
+  }
+
+  .bty-picker-list {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bty-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid $hairline;
+    font-size: 12px;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: $surface;
+    }
+
+    &.is-selected {
+      background: $cobalt-tint;
+    }
+  }
+
+  .bty-picker-check {
+    width: 16px;
+    height: 16px;
+    border: 1px solid $hairline-strong;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: $cobalt;
+  }
+
+  .bty-picker-brand {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 14px;
+    color: $cobalt;
+    flex-shrink: 0;
+  }
+
+  .bty-picker-name {
+    color: $ink;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // --- Account Modal ---
+
+  .bty-account-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .bty-form {
+      padding: 0;
+    }
+  }
+
+  .bty-account-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(0, 71, 171, 0.3);
+    background: $cobalt-tint;
+  }
+
+  .bty-status-icon {
+    width: 28px;
+    height: 28px;
+    background: $cobalt;
+    color: $canvas;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bty-account-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  .bty-account-email {
+    font-family: $font-mono;
+    font-size: 11px;
+    color: $muted;
+  }
+
+  .bty-spin {
+    animation: btySpin 0.9s linear infinite;
+  }
+}
+
+@keyframes btySpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
