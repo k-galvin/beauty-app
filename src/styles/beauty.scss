@@ -652,7 +652,8 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
   .bty-card-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 12px;
     display: block;
     transition: transform 0.35s ease;
   }
@@ -1055,7 +1056,8 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 4px;
       display: block;
     }
   }
@@ -1260,7 +1262,8 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
   .bty-detail-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 16px;
     display: block;
   }
 
@@ -1530,7 +1533,8 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 4px;
       display: block;
     }
   }
