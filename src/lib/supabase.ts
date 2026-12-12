@@ -11,7 +11,6 @@ import type {
 
 const DEFAULT_URL = 'https://oaqzbymmhusbhvscfcrp.supabase.co';
 const DEFAULT_KEY = 'sb_publishable_Y8hY9if-e5PdwcmCKALzsQ_bzUpYVHp';
-const DEFAULT_OWNER_UUID = 'dcd2012e-9bf4-4ca0-a423-276b1ed656b6';
 const STORAGE_BUCKET = 'beauty-images';
 
 const getEnvOrStorage = (key: string, storageKey: string, defaultValue: string): string => {
@@ -19,7 +18,7 @@ const getEnvOrStorage = (key: string, storageKey: string, defaultValue: string):
   return envVal || localStorage.getItem(storageKey) || defaultValue;
 };
 
-export const getCloudConfig = () => {
+const getCloudConfig = () => {
   const url = getEnvOrStorage('VITE_SUPABASE_URL', 'archival_supabase_url', DEFAULT_URL);
   const anonKey = getEnvOrStorage('VITE_SUPABASE_ANON_KEY', 'archival_supabase_anon_key', DEFAULT_KEY);
   return { url, anonKey, isConfigured: Boolean(url && anonKey) };
@@ -27,7 +26,7 @@ export const getCloudConfig = () => {
 
 let clientInstance: SupabaseClient | null = null;
 
-export const getClient = (): SupabaseClient | null => {
+const getClient = (): SupabaseClient | null => {
   const { url, anonKey, isConfigured } = getCloudConfig();
   if (!isConfigured) return null;
   if (!clientInstance) {
@@ -244,7 +243,7 @@ export async function upsertCloudItem(item: BeautyItem): Promise<boolean> {
   const { data: sessionData } = await client.auth.getSession();
   if (!sessionData.session) return false;
 
-  const userId = sessionData.session.user.id || DEFAULT_OWNER_UUID;
+  const userId = sessionData.session.user.id;
   const row = itemToRow(item, userId);
 
   const { error } = await client.from('beauty_items').upsert(row, { onConflict: 'id' });
@@ -294,7 +293,7 @@ export async function upsertCloudRoutine(routine: BeautyRoutine): Promise<boolea
   const { data: sessionData } = await client.auth.getSession();
   if (!sessionData.session) return false;
 
-  const userId = sessionData.session.user.id || DEFAULT_OWNER_UUID;
+  const userId = sessionData.session.user.id;
   const row = routineToRow(routine, userId);
 
   const { error } = await client.from('beauty_routines').upsert(row, { onConflict: 'id' });

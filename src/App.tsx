@@ -365,7 +365,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
               <div className="bty-empty-state">
                 {items.length === 0 && isAuthenticated ? (
                   <>
-                    <div className="bty-empty-code">VOL. 05 // BEAUTY</div>
+                    <div className="bty-empty-code">VOL. 02 // BEAUTY</div>
                     <h2 className="bty-empty-title">Your Beauty Archive is Empty</h2>
                     <p className="bty-empty-desc">
                       Catalog your skincare, makeup, haircare, and fragrance pieces with shade
@@ -444,7 +444,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
               <div className="bty-empty-state">
                 {routines.length === 0 && isAuthenticated ? (
                   <>
-                    <div className="bty-empty-code">VOL. 05 // ROUTINES</div>
+                    <div className="bty-empty-code">VOL. 02 // ROUTINES</div>
                     <h2 className="bty-empty-title">No Routines Yet</h2>
                     <p className="bty-empty-desc">
                       Build step-by-step Morning Skincare, Evening Skincare, Everyday Makeup, or
