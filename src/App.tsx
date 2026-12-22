@@ -39,7 +39,6 @@ import {
   upsertCloudLog,
   upsertCloudRoutine,
 } from './lib/supabase';
-import { SAMPLE_ITEMS, SAMPLE_ROUTINES } from './data/sampleData';
 import { TopBar } from './components/TopBar';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -108,8 +107,8 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
   const loadData = useCallback(async (authed: boolean) => {
     setIsLoading(true);
     if (!authed) {
-      setItems(SAMPLE_ITEMS);
-      setRoutines(SAMPLE_ROUTINES);
+      setItems([]);
+      setRoutines([]);
       setLogs([]);
       setIsLoading(false);
       return;

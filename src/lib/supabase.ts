@@ -127,12 +127,57 @@ const VALID_STATUSES = new Set<BeautyStatus>(['in_use', 'wishlist', 'finished'])
 const VALID_REPURCHASE = new Set<RepurchaseVerdict>(['holy_grail', 'repurchase', 'maybe', 'skip', '']);
 const VALID_TIMES = new Set<RoutineTimeOfDay>(['Morning', 'Evening', 'Makeup', 'Hair', 'Weekly']);
 
+const STORAGE_PUBLIC_RE = /^https:\/\/[^/]+\/storage\/v1\/object\/public\/([^/]+)\/([^?#]+)/i;
+const STORAGE_SIGN_RE = /^https:\/\/[^/]+\/storage\/v1\/object\/sign\/([^/]+)\/([^?#]+)/i;
+
 function sanitizeImageUrl(url: string | null | undefined): string {
   if (!url) return '';
   const trimmed = url.trim();
   // Guardrail: never persist data: base64 URLs to Postgres
   if (trimmed.startsWith('data:')) return '';
+  const signMatch = trimmed.match(STORAGE_SIGN_RE);
+  if (signMatch) {
+    const [, bucket, rawPath] = signMatch;
+    if (bucket === PRIVATE_LOG_BUCKET) {
+      return `${PRIVATE_PREFIX}${decodeURIComponent(rawPath)}`;
+    }
+    const origin = new URL(trimmed).origin;
+    return `${origin}/storage/v1/object/public/${bucket}/${rawPath}`;
+  }
   return trimmed;
+}
+
+async function signBeautyImageUrls(
+  client: SupabaseClient,
+  urls: (string | null | undefined)[]
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const toSign: { raw: string; path: string }[] = [];
+  for (const raw of urls) {
+    if (!raw || out.has(raw)) continue;
+    const m = raw.match(STORAGE_PUBLIC_RE);
+    if (m && m[1] === STORAGE_BUCKET) {
+      toSign.push({ raw, path: decodeURIComponent(m[2]) });
+    } else {
+      out.set(raw, raw);
+    }
+  }
+  if (toSign.length === 0) return out;
+  const uniquePaths = Array.from(new Set(toSign.map((x) => x.path)));
+  for (let i = 0; i < uniquePaths.length; i += 100) {
+    const chunk = uniquePaths.slice(i, i + 100);
+    const { data } = await client.storage.from(STORAGE_BUCKET).createSignedUrls(chunk, 3600);
+    if (!Array.isArray(data)) continue;
+    const byPath = new Map<string, string>();
+    for (const r of data) {
+      if (r.path && r.signedUrl) byPath.set(r.path, r.signedUrl);
+    }
+    for (const item of toSign) {
+      const s = byPath.get(item.path);
+      if (s) out.set(item.raw, s);
+    }
+  }
+  return out;
 }
 
 function rowToItem(row: BeautyItemRow): BeautyItem {
@@ -238,7 +283,9 @@ export async function fetchCloudItems(): Promise<BeautyItem[] | null> {
     console.error('Failed to fetch beauty items:', error.message);
     return null;
   }
-  return (data as BeautyItemRow[]).map(rowToItem);
+  const items = (data as BeautyItemRow[]).map(rowToItem);
+  const signedMap = await signBeautyImageUrls(client, items.map((i) => i.imageUrl));
+  return items.map((i) => ({ ...i, imageUrl: signedMap.get(i.imageUrl) || i.imageUrl }));
 }
 
 export async function upsertCloudItem(item: BeautyItem): Promise<boolean> {
@@ -385,9 +432,14 @@ export async function uploadProductImage(
       return { url: '', error: error.message };
     }
 
-    const { data: publicUrlData } = client.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-    const cacheBustedUrl = `${publicUrlData.publicUrl}?t=${Date.now()}`;
-    return { url: cacheBustedUrl };
+    const { data: signedData, error: signErr } = await client.storage
+      .from(STORAGE_BUCKET)
+      .createSignedUrl(storagePath, 3600);
+    if (signErr || !signedData?.signedUrl) {
+      const { data: publicUrlData } = client.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+      return { url: `${publicUrlData.publicUrl}?t=${Date.now()}` };
+    }
+    return { url: signedData.signedUrl };
   } catch (err) {
     return {
       url: '',
