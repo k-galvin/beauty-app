@@ -27,6 +27,8 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   return (
     <header className={`bty-topbar ${embedded ? 'is-embedded' : ''}`}>
+      {embedded && <span className="bty-mobile-title">BEAUTY</span>}
+
       <div className="bty-topbar-left">
         {!embedded && (
           <div className="bty-brand">
