@@ -115,13 +115,14 @@ export interface BeautyLogEntry {
   tags: string[];
   sleepHours: number | null;
   photoUrl: string;
+  /** Canonical private storage reference (e.g. 'private:logs/<id>.jpg') persisted to DB */
+  photoPath?: string;
   pinned: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
 export const DEFAULT_DERM_PREP_NOTE = `Questions for Dermatologist:
-• Hormonal jawline / underside-of-jaw breakouts & lingering pink marks (PIE)
-• Recurring localized left-chin itchy pustular flares (ask about PCR swab if active to distinguish PD vs. folliculitis vs. cutaneous HSV)
-• Current barrier-first routine: Vanicream Gentle Cleanser, Naturium Azelaic Acid 10% (AM), LRP Toleriane Double Repair, Vanicream Mineral SPF 30, Differin 0.1% (PM)
-• Ask whether prescription 15% azelaic acid or adjusting retinoid cadence makes sense`;
+• Main skin concerns & timeline
+• Current AM / PM routine
+• Topical preferences & questions`;

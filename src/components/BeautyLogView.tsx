@@ -59,6 +59,7 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
   const [tags, setTags] = useState<string[]>([]);
   const [sleepHours, setSleepHours] = useState<string>('');
   const [photoUrl, setPhotoUrl] = useState<string>('');
+  const [photoPath, setPhotoPath] = useState<string>('');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -97,6 +98,7 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
     setTags([]);
     setSleepHours('');
     setPhotoUrl('');
+    setPhotoPath('');
     setPhotoError(null);
     setComposerOpen(true);
   }
@@ -110,6 +112,7 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
     setTags(entry.tags);
     setSleepHours(entry.sleepHours != null ? String(entry.sleepHours) : '');
     setPhotoUrl(entry.photoUrl);
+    setPhotoPath(entry.photoPath || '');
     setPhotoError(null);
     setComposerOpen(true);
   }
@@ -131,6 +134,7 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
       return;
     }
     setPhotoUrl(res.url);
+    setPhotoPath(res.photoPath);
     if (!editingId) setEditingId(idForUpload);
   }
 
@@ -150,6 +154,7 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
       tags,
       sleepHours: parsedSleep !== null && !Number.isNaN(parsedSleep) ? parsedSleep : null,
       photoUrl,
+      photoPath,
       pinned: false,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
@@ -179,6 +184,21 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
   }
 
   const availableTags = kind === 'skin' ? SKIN_LOG_TAGS : HAIR_LOG_TAGS;
+
+  if (!isAuthenticated) {
+    return (
+      <section className="bty-log-view" aria-label="Skin and Hair Log">
+        <div className="bty-empty-state">
+          <div className="bty-empty-code">VOL. 02 // PRIVATE LOG</div>
+          <h2 className="bty-empty-title">Sign In Required</h2>
+          <p className="bty-empty-desc">
+            Your Skin &amp; Hair Log, derm notes, and progress photos are strictly private and
+            only accessible when signed in.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bty-log-view" aria-label="Skin and Hair Log">
@@ -435,7 +455,10 @@ export const BeautyLogView: React.FC<BeautyLogViewProps> = ({
                   <img src={photoUrl} alt="Check-in preview" />
                   <button
                     type="button"
-                    onClick={() => setPhotoUrl('')}
+                    onClick={() => {
+                      setPhotoUrl('');
+                      setPhotoPath('');
+                    }}
                     aria-label="Remove photo"
                   >
                     <X size={11} />

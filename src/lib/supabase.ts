@@ -14,6 +14,8 @@ import type {
 const DEFAULT_URL = 'https://oaqzbymmhusbhvscfcrp.supabase.co';
 const DEFAULT_KEY = 'sb_publishable_Y8hY9if-e5PdwcmCKALzsQ_bzUpYVHp';
 const STORAGE_BUCKET = 'beauty-images';
+const PRIVATE_LOG_BUCKET = 'beauty-private-logs';
+const PRIVATE_PREFIX = 'private:';
 
 const getEnvOrStorage = (key: string, storageKey: string, defaultValue: string): string => {
   const envVal = (import.meta.env as unknown as Record<string, string | undefined>)[key];
@@ -438,6 +440,8 @@ function rowToLog(row: BeautyLogRow): BeautyLogEntry {
   const kind: BeautyLogKind = VALID_LOG_KINDS.has(row.kind as BeautyLogKind)
     ? (row.kind as BeautyLogKind)
     : 'skin';
+  const rawPhoto = sanitizeImageUrl(row.photo_url);
+  const isPrivate = rawPhoto.startsWith(PRIVATE_PREFIX);
   return {
     id: row.id,
     userId: row.user_id,
@@ -447,7 +451,8 @@ function rowToLog(row: BeautyLogRow): BeautyLogEntry {
     notes: row.notes || '',
     tags: Array.isArray(row.tags) ? row.tags : [],
     sleepHours: typeof row.sleep_hours === 'number' ? row.sleep_hours : null,
-    photoUrl: sanitizeImageUrl(row.photo_url),
+    photoUrl: isPrivate ? '' : rawPhoto,
+    photoPath: isPrivate ? rawPhoto : '',
     pinned: Boolean(row.pinned),
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || new Date().toISOString(),
@@ -470,7 +475,34 @@ export async function fetchCloudLogs(): Promise<BeautyLogEntry[] | null> {
     console.error('Failed to fetch beauty logs:', error.message);
     return null;
   }
-  return (data as BeautyLogRow[]).map(rowToLog);
+
+  const entries = (data as BeautyLogRow[]).map(rowToLog);
+  const privatePaths = entries
+    .map((e) => (e.photoPath?.startsWith(PRIVATE_PREFIX) ? e.photoPath.slice(PRIVATE_PREFIX.length) : ''))
+    .filter(Boolean);
+
+  if (privatePaths.length > 0) {
+    const { data: signedList } = await client.storage
+      .from(PRIVATE_LOG_BUCKET)
+      .createSignedUrls(privatePaths, 3600);
+    if (Array.isArray(signedList)) {
+      const signedByPath = new Map<string, string>();
+      for (const item of signedList) {
+        if (item.path && item.signedUrl) {
+          signedByPath.set(item.path, item.signedUrl);
+        }
+      }
+      for (const entry of entries) {
+        if (entry.photoPath?.startsWith(PRIVATE_PREFIX)) {
+          const rel = entry.photoPath.slice(PRIVATE_PREFIX.length);
+          const signed = signedByPath.get(rel);
+          if (signed) entry.photoUrl = signed;
+        }
+      }
+    }
+  }
+
+  return entries;
 }
 
 export async function upsertCloudLog(entry: BeautyLogEntry): Promise<boolean> {
@@ -478,6 +510,12 @@ export async function upsertCloudLog(entry: BeautyLogEntry): Promise<boolean> {
   if (!client) return false;
   const { data: sessionData } = await client.auth.getSession();
   if (!sessionData.session) return false;
+
+  const persistedPhoto = entry.photoPath?.startsWith(PRIVATE_PREFIX)
+    ? entry.photoPath
+    : entry.photoUrl.startsWith(PRIVATE_PREFIX)
+    ? entry.photoUrl
+    : '';
 
   const { error } = await client.from('beauty_logs').upsert(
     {
@@ -489,7 +527,7 @@ export async function upsertCloudLog(entry: BeautyLogEntry): Promise<boolean> {
       notes: entry.notes,
       tags: entry.tags,
       sleep_hours: entry.sleepHours,
-      photo_url: sanitizeImageUrl(entry.photoUrl),
+      photo_url: sanitizeImageUrl(persistedPhoto),
       pinned: entry.pinned,
       created_at: entry.createdAt,
       updated_at: new Date().toISOString(),
@@ -521,35 +559,46 @@ export async function deleteCloudLog(id: string): Promise<boolean> {
 export async function uploadLogPhoto(
   file: File,
   logId: string
-): Promise<{ url: string; error?: string }> {
+): Promise<{ url: string; photoPath: string; error?: string }> {
   const client = getClient();
   if (!client) {
-    return { url: '', error: 'Cloud storage is not configured.' };
+    return { url: '', photoPath: '', error: 'Cloud storage is not configured.' };
   }
   const { data: sessionData } = await client.auth.getSession();
   if (!sessionData.session) {
-    return { url: '', error: 'Sign in to upload check-in photos.' };
+    return { url: '', photoPath: '', error: 'Sign in to upload check-in photos.' };
   }
 
   try {
     const compressedBlob = await compressImageToJpegBlob(file, 1400, 0.82);
     const storagePath = `logs/${logId}.jpg`;
 
-    const { error } = await client.storage.from(STORAGE_BUCKET).upload(storagePath, compressedBlob, {
+    const { error } = await client.storage.from(PRIVATE_LOG_BUCKET).upload(storagePath, compressedBlob, {
       contentType: 'image/jpeg',
       upsert: true,
-      cacheControl: '31536000',
+      cacheControl: '3600',
     });
 
     if (error) {
-      return { url: '', error: error.message };
+      return { url: '', photoPath: '', error: error.message };
     }
 
-    const { data: publicUrlData } = client.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-    return { url: `${publicUrlData.publicUrl}?t=${Date.now()}` };
+    const { data: signedData, error: signErr } = await client.storage
+      .from(PRIVATE_LOG_BUCKET)
+      .createSignedUrl(storagePath, 3600);
+
+    if (signErr || !signedData?.signedUrl) {
+      return { url: '', photoPath: `${PRIVATE_PREFIX}${storagePath}`, error: signErr?.message };
+    }
+
+    return {
+      url: signedData.signedUrl,
+      photoPath: `${PRIVATE_PREFIX}${storagePath}`,
+    };
   } catch (err) {
     return {
       url: '',
+      photoPath: '',
       error: err instanceof Error ? err.message : 'Failed to compress and upload photo.',
     };
   }

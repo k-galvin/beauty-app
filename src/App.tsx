@@ -110,6 +110,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
     if (!authed) {
       setItems(SAMPLE_ITEMS);
       setRoutines(SAMPLE_ROUTINES);
+      setLogs([]);
       setIsLoading(false);
       return;
     }
