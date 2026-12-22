@@ -72,8 +72,49 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
       gap: 10px;
 
       &.is-embedded {
+        position: relative;
+        top: auto;
         padding-top: 10px;
       }
+    }
+
+    @media (max-width: 640px) {
+      &.is-embedded {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        column-gap: 10px;
+        padding: 10px 16px 0;
+
+        .bty-topbar-left {
+          order: 3;
+          flex: 1 0 calc(100% + 32px);
+          width: calc(100% + 32px);
+          margin: 0 -16px;
+          padding: 0 16px;
+          border-top: 1px solid $hairline;
+        }
+
+        .bty-topbar-right {
+          order: 2;
+          margin-left: auto;
+        }
+      }
+    }
+  }
+
+  .bty-mobile-title {
+    display: none;
+
+    @media (max-width: 640px) {
+      display: inline-block;
+      order: 1;
+      font-family: $font-mono;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: $ink;
+      text-transform: uppercase;
+      line-height: 1.1;
     }
   }
 
@@ -132,6 +173,18 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     display: flex;
     align-items: center;
     gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      width: 100%;
+      gap: 14px;
+    }
   }
 
   .bty-tab {
@@ -144,6 +197,8 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
     color: $muted;
     border-bottom: 2px solid transparent;
     transition: color 0.15s ease, border-color 0.15s ease;
@@ -159,9 +214,10 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     }
 
     @media (max-width: 640px) {
-      padding: 6px 8px;
+      padding: 9px 2px;
       font-size: 10px;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
+      gap: 5px;
     }
   }
 
@@ -175,6 +231,13 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+
+    @media (max-width: 640px) {
+      .bty-btn-primary {
+        height: 32px;
+        padding: 0 11px;
+      }
+    }
   }
 
   .bty-account-btn {
@@ -457,12 +520,23 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+
+    @media (max-width: 640px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
   }
 
   .bty-segmented {
     display: inline-flex;
     border: 1px solid $hairline-strong;
     background: $surface;
+
+    @media (max-width: 640px) {
+      display: flex;
+      width: 100%;
+    }
   }
 
   .bty-seg-btn {
@@ -472,6 +546,7 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     font-weight: 500;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    white-space: nowrap;
     color: $muted;
     border-right: 1px solid $hairline;
     transition: background-color 0.15s ease, color 0.15s ease;
@@ -490,9 +565,16 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
       font-weight: 600;
     }
 
+    @media (max-width: 640px) {
+      flex: 1;
+      text-align: center;
+      padding: 7px 6px;
+    }
+
     @media (max-width: 480px) {
-      padding: 6px 9px;
+      padding: 7px 4px;
       font-size: 9px;
+      letter-spacing: 0.08em;
     }
   }
 
@@ -505,8 +587,10 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     min-width: 240px;
 
     @media (max-width: 640px) {
+      flex: none;
       width: 100%;
       min-width: 0;
+      justify-content: stretch;
     }
   }
 
@@ -524,6 +608,7 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s ease;
 
     &:hover {
@@ -537,11 +622,15 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
       background: $cobalt-tint;
     }
 
+    @media (max-width: 640px) {
+      height: 34px;
+    }
+
     @media (max-width: 480px) {
       span {
         display: none;
       }
-      padding: 0 9px;
+      padding: 0 10px;
     }
   }
 
@@ -550,6 +639,7 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     display: flex;
     align-items: center;
     flex: 1;
+    min-width: 0;
     max-width: 320px;
     height: 32px;
     border: 1px solid $hairline-strong;
@@ -557,6 +647,7 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
 
     @media (max-width: 640px) {
       max-width: none;
+      height: 34px;
     }
 
     input {
@@ -568,6 +659,10 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
       padding: 0 28px 0 30px;
       font-size: 12px;
       color: $ink;
+
+      @media (max-width: 640px) {
+        font-size: 14px;
+      }
 
       &::placeholder {
         color: $muted-light;
@@ -656,6 +751,10 @@ $font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Conso
     padding: 12px;
     display: block;
     transition: transform 0.35s ease;
+
+    @media (max-width: 680px) {
+      padding: 36px 14px 32px;
+    }
   }
 
   .bty-card-placeholder {
