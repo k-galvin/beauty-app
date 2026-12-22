@@ -2,6 +2,8 @@ import { createClient, type Session, type SupabaseClient } from '@supabase/supab
 import type {
   BeautyCategory,
   BeautyItem,
+  BeautyLogEntry,
+  BeautyLogKind,
   BeautyRoutine,
   BeautyStatus,
   RepurchaseVerdict,
@@ -388,6 +390,167 @@ export async function uploadProductImage(
     return {
       url: '',
       error: err instanceof Error ? err.message : 'Failed to compress and upload image.',
+    };
+  }
+}
+
+
+// --- Skin & Hair Log CRUD ---
+
+interface BeautyLogRow {
+  id: string;
+  user_id: string;
+  kind: string;
+  entry_date: string;
+  title: string | null;
+  notes: string | null;
+  tags: string[] | null;
+  sleep_hours: number | null;
+  photo_url: string | null;
+  pinned: boolean | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+const VALID_LOG_KINDS = new Set<BeautyLogKind>(['skin', 'hair', 'derm_note']);
+const LS_BEAUTY_LOGS = 'archival_beauty_logs_v1';
+
+export function loadLocalLogs(): BeautyLogEntry[] {
+  try {
+    const raw = localStorage.getItem(LS_BEAUTY_LOGS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as BeautyLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalLogs(logs: BeautyLogEntry[]): void {
+  try {
+    localStorage.setItem(LS_BEAUTY_LOGS, JSON.stringify(logs));
+  } catch {
+    // ignore
+  }
+}
+
+function rowToLog(row: BeautyLogRow): BeautyLogEntry {
+  const kind: BeautyLogKind = VALID_LOG_KINDS.has(row.kind as BeautyLogKind)
+    ? (row.kind as BeautyLogKind)
+    : 'skin';
+  return {
+    id: row.id,
+    userId: row.user_id,
+    kind,
+    entryDate: row.entry_date || new Date().toISOString().slice(0, 10),
+    title: row.title || '',
+    notes: row.notes || '',
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    sleepHours: typeof row.sleep_hours === 'number' ? row.sleep_hours : null,
+    photoUrl: sanitizeImageUrl(row.photo_url),
+    pinned: Boolean(row.pinned),
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedAt: row.updated_at || new Date().toISOString(),
+  };
+}
+
+export async function fetchCloudLogs(): Promise<BeautyLogEntry[] | null> {
+  const client = getClient();
+  if (!client) return null;
+  const { data: sessionData } = await client.auth.getSession();
+  if (!sessionData.session) return null;
+
+  const { data, error } = await client
+    .from('beauty_logs')
+    .select('*')
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Failed to fetch beauty logs:', error.message);
+    return null;
+  }
+  return (data as BeautyLogRow[]).map(rowToLog);
+}
+
+export async function upsertCloudLog(entry: BeautyLogEntry): Promise<boolean> {
+  const client = getClient();
+  if (!client) return false;
+  const { data: sessionData } = await client.auth.getSession();
+  if (!sessionData.session) return false;
+
+  const { error } = await client.from('beauty_logs').upsert(
+    {
+      id: entry.id,
+      user_id: sessionData.session.user.id,
+      kind: entry.kind,
+      entry_date: entry.entryDate,
+      title: entry.title.trim(),
+      notes: entry.notes,
+      tags: entry.tags,
+      sleep_hours: entry.sleepHours,
+      photo_url: sanitizeImageUrl(entry.photoUrl),
+      pinned: entry.pinned,
+      created_at: entry.createdAt,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'id' }
+  );
+
+  if (error) {
+    console.error('Failed to upsert beauty log:', error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function deleteCloudLog(id: string): Promise<boolean> {
+  const client = getClient();
+  if (!client) return false;
+  const { data: sessionData } = await client.auth.getSession();
+  if (!sessionData.session) return false;
+
+  const { error } = await client.from('beauty_logs').delete().eq('id', id);
+  if (error) {
+    console.error('Failed to delete beauty log:', error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function uploadLogPhoto(
+  file: File,
+  logId: string
+): Promise<{ url: string; error?: string }> {
+  const client = getClient();
+  if (!client) {
+    return { url: '', error: 'Cloud storage is not configured.' };
+  }
+  const { data: sessionData } = await client.auth.getSession();
+  if (!sessionData.session) {
+    return { url: '', error: 'Sign in to upload check-in photos.' };
+  }
+
+  try {
+    const compressedBlob = await compressImageToJpegBlob(file, 1400, 0.82);
+    const storagePath = `logs/${logId}.jpg`;
+
+    const { error } = await client.storage.from(STORAGE_BUCKET).upload(storagePath, compressedBlob, {
+      contentType: 'image/jpeg',
+      upsert: true,
+      cacheControl: '31536000',
+    });
+
+    if (error) {
+      return { url: '', error: error.message };
+    }
+
+    const { data: publicUrlData } = client.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+    return { url: `${publicUrlData.publicUrl}?t=${Date.now()}` };
+  } catch (err) {
+    return {
+      url: '',
+      error: err instanceof Error ? err.message : 'Failed to compress and upload photo.',
     };
   }
 }

@@ -8,6 +8,7 @@ interface TopBarProps {
   onTabChange: (tab: BeautyTab) => void;
   itemCount: number;
   routineCount: number;
+  logCount: number;
   isAuthenticated: boolean;
   onAddClick: () => void;
   onAccountClick: () => void;
@@ -19,6 +20,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onTabChange,
   itemCount,
   routineCount,
+  logCount,
   isAuthenticated,
   onAddClick,
   onAccountClick,
@@ -52,14 +54,24 @@ export const TopBar: React.FC<TopBarProps> = ({
             <span>Routines</span>
             <span className="bty-tab-count">{routineCount}</span>
           </button>
+          <button
+            type="button"
+            className={`bty-tab ${activeTab === 'log' ? 'is-active' : ''}`}
+            onClick={() => onTabChange('log')}
+          >
+            <span>Skin &amp; Hair Log</span>
+            <span className="bty-tab-count">{logCount}</span>
+          </button>
         </nav>
       </div>
 
       <div className="bty-topbar-right">
-        <button type="button" className="bty-btn-primary" onClick={onAddClick}>
-          <Plus size={14} strokeWidth={2} />
-          <span>{activeTab === 'inventory' ? 'Add Product' : 'New Routine'}</span>
-        </button>
+        {activeTab !== 'log' && (
+          <button type="button" className="bty-btn-primary" onClick={onAddClick}>
+            <Plus size={14} strokeWidth={2} />
+            <span>{activeTab === 'inventory' ? 'Add Product' : 'New Routine'}</span>
+          </button>
+        )}
 
         <button
           type="button"

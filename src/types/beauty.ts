@@ -82,4 +82,46 @@ export interface BeautyRoutine {
   updatedAt: string;
 }
 
-export type BeautyTab = 'inventory' | 'routines';
+export type BeautyTab = 'inventory' | 'routines' | 'log';
+
+export type BeautyLogKind = 'skin' | 'hair' | 'derm_note';
+
+export const SKIN_LOG_TAGS = [
+  'Clear',
+  'Hormonal Jawline',
+  'Left-Chin Flare',
+  'Routine Change',
+  'Good Sleep',
+  'Low Sleep / Stress',
+  'Derm Visit',
+] as const;
+
+export const HAIR_LOG_TAGS = [
+  'Haircut / Trim',
+  'Natural Curls',
+  'Wash Day',
+  'Clarifying Reset',
+  'Length Check',
+  'Gentle Styling',
+] as const;
+
+export interface BeautyLogEntry {
+  id: string;
+  userId?: string;
+  kind: BeautyLogKind;
+  entryDate: string; // YYYY-MM-DD
+  title: string;
+  notes: string;
+  tags: string[];
+  sleepHours: number | null;
+  photoUrl: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const DEFAULT_DERM_PREP_NOTE = `Questions for Dermatologist:
+• Hormonal jawline / underside-of-jaw breakouts & lingering pink marks (PIE)
+• Recurring localized left-chin itchy pustular flares (ask about PCR swab if active to distinguish PD vs. folliculitis vs. cutaneous HSV)
+• Current barrier-first routine: Vanicream Gentle Cleanser, Naturium Azelaic Acid 10% (AM), LRP Toleriane Double Repair, Vanicream Mineral SPF 30, Differin 0.1% (PM)
+• Ask whether prescription 15% azelaic acid or adjusting retinoid cadence makes sense`;

@@ -7,6 +7,7 @@ import {
   ROUTINE_TIMES,
   type BeautyCategory,
   type BeautyItem,
+  type BeautyLogEntry,
   type BeautyRoutine,
   type BeautyStatus,
   type BeautyTab,
@@ -25,12 +26,17 @@ import {
 } from './lib/idb';
 import {
   deleteCloudItem,
+  deleteCloudLog,
   deleteCloudRoutine,
   fetchCloudItems,
+  fetchCloudLogs,
   fetchCloudRoutines,
   getAuthSession,
+  loadLocalLogs,
   onAuthStateChange,
+  saveLocalLogs,
   upsertCloudItem,
+  upsertCloudLog,
   upsertCloudRoutine,
 } from './lib/supabase';
 import { SAMPLE_ITEMS, SAMPLE_ROUTINES } from './data/sampleData';
@@ -40,6 +46,7 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductFormModal } from './components/ProductFormModal';
 import { RoutineCard } from './components/RoutineCard';
 import { RoutineFormModal } from './components/RoutineFormModal';
+import { BeautyLogView } from './components/BeautyLogView';
 import { AccountModal } from './components/AccountModal';
 import './styles/beauty.scss';
 
@@ -54,6 +61,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
   const [activeTab, setActiveTab] = useState<BeautyTab>('inventory');
   const [items, setItems] = useState<BeautyItem[]>([]);
   const [routines, setRoutines] = useState<BeautyRoutine[]>([]);
+  const [logs, setLogs] = useState<BeautyLogEntry[]>(() => loadLocalLogs());
   const [isLoading, setIsLoading] = useState(true);
 
   // Inventory filters
@@ -116,9 +124,10 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
     setIsLoading(false);
 
     // 2. Sync fresh state from cloud REST
-    const [remoteItems, remoteRoutines] = await Promise.all([
+    const [remoteItems, remoteRoutines, remoteLogs] = await Promise.all([
       fetchCloudItems(),
       fetchCloudRoutines(),
+      fetchCloudLogs(),
     ]);
 
     if (remoteItems !== null) {
@@ -128,6 +137,10 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
     if (remoteRoutines !== null) {
       setRoutines(remoteRoutines);
       await setCachedRoutines(remoteRoutines);
+    }
+    if (remoteLogs !== null) {
+      setLogs(remoteLogs);
+      saveLocalLogs(remoteLogs);
     }
   }, []);
 
@@ -238,6 +251,31 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
     }
   };
 
+  const handleSaveLog = async (entryToSave: BeautyLogEntry) => {
+    setLogs((prev) => {
+      const exists = prev.some((l) => l.id === entryToSave.id);
+      const next = exists
+        ? prev.map((l) => (l.id === entryToSave.id ? entryToSave : l))
+        : [entryToSave, ...prev];
+      saveLocalLogs(next);
+      return next;
+    });
+    if (isAuthenticated) {
+      await upsertCloudLog(entryToSave);
+    }
+  };
+
+  const handleDeleteLog = async (id: string) => {
+    setLogs((prev) => {
+      const next = prev.filter((l) => l.id !== id);
+      saveLocalLogs(next);
+      return next;
+    });
+    if (isAuthenticated) {
+      await deleteCloudLog(id);
+    }
+  };
+
   const handlePrimaryAdd = () => {
     if (activeTab === 'inventory') {
       setEditingItem(null);
@@ -262,6 +300,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
         onTabChange={setActiveTab}
         itemCount={items.length}
         routineCount={routines.length}
+        logCount={logs.filter((l) => l.kind !== 'derm_note').length}
         isAuthenticated={isAuthenticated}
         onAddClick={handlePrimaryAdd}
         onAccountClick={() => setIsAccountOpen(true)}
@@ -417,7 +456,7 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
               </div>
             )}
           </section>
-        ) : (
+        ) : activeTab === 'routines' ? (
           <section className="bty-routines-view" aria-label="Beauty routines">
             <div className="bty-toolbar bty-routines-toolbar">
               <div className="bty-category-pills" role="tablist" aria-label="Routine focus">
@@ -496,6 +535,13 @@ export const App: React.FC<BeautyAppProps> = ({ embedded = false }) => {
               </div>
             )}
           </section>
+        ) : (
+          <BeautyLogView
+            logs={logs}
+            isAuthenticated={isAuthenticated}
+            onSaveLog={handleSaveLog}
+            onDeleteLog={handleDeleteLog}
+          />
         )}
       </main>
 
